@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="실시간 투자 주체별 거래량 및 순매수 현황을 신속하게 조회할 수 있는 프리미엄 금융 대시보드입니다.">
+    <title>InvestTrack | 투자 주체별 거래량 조회</title>
+    <!-- Google Fonts: Outfit & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-glow glow-1"></div>
+    <div class="background-glow glow-2"></div>
+
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-chart-line logo-icon"></i>
+                <span class="logo-text">Invest<span>Track</span></span>
+            </div>
+            <p class="subtitle">투자 주체별 순매수 및 거래량 정보 대시보드</p>
+        </header>
+
+        <!-- Main Search Panel -->
+        <main class="main-content">
+            <section class="search-section">
+                <div class="search-card">
+                    <h2 class="section-title">종목별 순매수 거래량 조회</h2>
+                    <p class="section-desc">조회하고자 하는 주식의 종목명 또는 6자리 종목코드를 입력하세요.</p>
+                    
+                    <form id="search-form" class="search-form" onsubmit="return false;">
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input 
+                                type="text" 
+                                id="stock-search-input" 
+                                placeholder="종목명 또는 종목코드 입력 (예: 삼성전자, 005930)" 
+                                autocomplete="off"
+                            >
+                            <button type="button" id="clear-btn" class="clear-btn" aria-label="입력값 지우기">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <button type="submit" id="search-btn" class="submit-btn">
+                            <span>조회하기</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </form>
+
+                    <!-- Favorites Bar (관심 종목) -->
+                    <div id="favorites-bar" class="favorites-bar hidden">
+                        <span class="favorites-title"><i class="fa-solid fa-star"></i> 관심 종목</span>
+                        <div id="favorites-tags" class="favorites-tags">
+                            <!-- Favorite tags will be injected here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Error Message Area -->
+            <section id="error-container" class="error-container hidden">
+                <div class="error-card">
+                    <div class="error-icon-box">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                    </div>
+                    <div class="error-message-content">
+                        <h3 class="error-title">조회 오류</h3>
+                        <p id="error-message-text" class="error-text">입력하신 종목 정보를 찾을 수 없습니다. 다시 한번 확인해 주세요.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Search Result Layout (Initially Hidden) -->
+            <section id="result-container" class="result-container hidden">
+                <!-- Stock Brief Summary Card -->
+                <div class="stock-summary-card">
+                    <div class="stock-info">
+                        <div class="stock-title-row">
+                            <button id="favorite-btn" class="favorite-btn" aria-label="관심 종목 등록">
+                                <i class="fa-regular fa-star"></i>
+                            </button>
+                            <h2 id="result-stock-name" class="stock-name">삼성전자</h2>
+                            <span id="result-stock-code" class="stock-code">005930</span>
+                            <span class="market-badge" id="result-market-type">KOSPI</span>
+                        </div>
+                        <div class="stock-price-row">
+                            <span id="result-stock-price" class="stock-price">72,400원</span>
+                            <span id="result-stock-change" class="stock-change price-up">
+                                <i class="fa-solid fa-caret-up"></i> 1,200 (+1.69%)
+                            </span>
+                        </div>
+                    </div>
+                    <div class="summary-status-column">
+                        <!-- 3-stage validation badge -->
+                        <div id="verification-status" class="verification-status">
+                            <!-- JavaScript will inject verification status here -->
+                        </div>
+                        <div class="time-stamp">
+                            <span class="pulse-dot"></span>
+                            <span id="update-time">2026.06.20 15:30 기준</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transaction Detail Table Card -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <div class="table-title-box">
+                            <i class="fa-solid fa-table-list"></i>
+                            <h3>투자 주체별 순매수 거래현황</h3>
+                        </div>
+                        <span class="unit-text">(단위: 주, 백만원)</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="trading-table">
+                            <thead>
+                                <tr>
+                                    <th>투자자 구분</th>
+                                    <th class="text-right">순매수량 (주)</th>
+                                    <th class="text-right">순매수대금 (백만)</th>
+                                    <th class="text-right">거래 비중 (%)</th>
+                                    <th class="text-right">전일 대비 증감 (주)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="trading-data-rows">
+                                <!-- JavaScript will inject rows dynamically here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 InvestTrack. All rights reserved. 본 정보는 시뮬레이션용 가상 데이터이며, 실제 투자 결과에 따른 책임은 본인에게 있습니다.</p>
+        </footer>
+    </div>
+
+    <!-- Custom Script Sheet -->
+    <script src="app.js"></script>
+</body>
+</html>
